@@ -72,7 +72,8 @@ object Vault {
 object Clips {
     private val key by lazy { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
 
-    class Clip(value: String, val time: Long = System.currentTimeMillis(), var pinned: Boolean = false) {
+    class Clip(value: String, val kind: String = "", var pinned: Boolean = false,
+               val time: Long = System.currentTimeMillis()) {
         private val iv: ByteArray
         private val data: ByteArray
         init {
@@ -98,9 +99,16 @@ object Clips {
     fun add(text: String) {
         if (text.isBlank() || text.length > 100_000) return
         prune()
+        // Details found inside go in first, so the whole text stays on top.
+        Extract.from(text).filter { it.second != text.trim() }.asReversed()
+            .forEach { insert(it.second, it.first) }
+        insert(text, "")
+    }
+
+    private fun insert(text: String, kind: String) {
         val old = items.firstOrNull { it.text == text }
         items.remove(old)
-        items.add(0, Clip(text, pinned = old?.pinned == true))
+        items.add(0, Clip(text, kind.ifEmpty { old?.kind ?: "" }, old?.pinned == true))
         while (items.size > 200) {
             val i = items.indexOfLast { !it.pinned }
             items.removeAt(if (i >= 0) i else items.lastIndex)

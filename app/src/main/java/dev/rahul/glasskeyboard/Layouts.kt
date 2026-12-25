@@ -1,10 +1,10 @@
 package dev.rahul.glasskeyboard
 
-enum class Type { CHAR, SHIFT, DELETE, ENTER, SPACE, LETTERS, SYMBOLS, MORE, EMOJI, EDIT, GAP }
+enum class Type { CHAR, SHIFT, DELETE, ENTER, SPACE, LETTERS, SYMBOLS, MORE, EMOJI, EDIT, GAP, LANGUAGE }
 
 /** For EDIT keys, code is an Android key code, or a context menu id when menu is true. */
 data class Key(val label: String, val type: Type = Type.CHAR, val weight: Float = 1f,
-               val code: Int = 0, val menu: Boolean = false)
+               val code: Int = 0, val menu: Boolean = false, val alt: String? = null)
 
 object Layouts {
     private fun chars(s: String, w: Float = 1f) = s.map { Key(it.toString(), weight = w) }

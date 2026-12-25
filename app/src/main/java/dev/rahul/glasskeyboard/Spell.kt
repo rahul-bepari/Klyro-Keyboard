@@ -6,7 +6,7 @@ import kotlin.concurrent.thread
 /** Offline spelling and a few safe grammar rules. It only marks mistakes and never changes text itself. */
 object Spell {
     /** text is the wrong part; tail is what was typed after it. */
-    class Problem(val text: String, val fixes: List<String>, val tail: String)
+    class Problem(val text: String, val fixes: List<String>, val tail: String, val grammar: Boolean = true)
 
     @Volatile var words = setOf<String>()
     var common = listOf<String>() // most frequent first, used to order corrections
@@ -59,7 +59,22 @@ object Spell {
         val sentenceStart = start.isEmpty() || start.last() in ".!?\n"
         // A capital in the middle of a sentence is most likely a name.
         if (word.drop(1).any { it.isUpperCase() } || (word[0].isUpperCase() && !sentenceStart)) return null
-        return problem(word, *corrections(low).map { cased(it, word) }.toTypedArray())
+        return if (low in ignored) null
+            else Problem(word, corrections(low).map { cased(it, word) }, tail, grammar = false)
+    }
+
+    /** Every problem in a piece of text, with the position where each starts. */
+    fun checkAll(text: String): List<Pair<Int, Problem>> {
+        val found = ArrayList<Pair<Int, Problem>>()
+        for (end in 1..text.length) {
+            val atEnd = end == text.length || text[end] in " .,!?;:\n"
+            if (!atEnd || text[end - 1] in " .,!?;:\n") continue
+            val part = text.substring(0, end) + " "
+            val p = check(part) ?: continue
+            val start = end - p.text.length
+            if (start >= 0 && found.none { start < it.first + it.second.text.length }) found.add(start to p)
+        }
+        return found
     }
 
     /** Words one change away: a missing, extra, wrong or swapped letter. */

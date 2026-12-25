@@ -253,3 +253,5 @@ from the Ispell distribution they are under the Ispell copyright:
   LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
   ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
   POSSIBILITY OF SUCH DAMAGE.
+
+- words_bn/hi/ar/es/fr.txt: derived from wordfreq (Robyn Speer), filtered and shortened, CC BY-SA 4.0.

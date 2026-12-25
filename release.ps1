@@ -17,7 +17,7 @@ if (!(Test-Path $key)) {
     if ($LASTEXITCODE -ne 0) { throw 'Key creation failed' }
 }
 $aligned = "$PSScriptRoot\app\build\aligned.apk"
-$out = "$PSScriptRoot\Klyro-Keyboard-v1.0.0.apk"
+$out = "$PSScriptRoot\Klyro-Keyboard-v1.1.0.apk"
 & "$bt\zipalign.exe" -f 4 "$PSScriptRoot\app\build\outputs\apk\release\app-release-unsigned.apk" $aligned
 & "$bt\apksigner.bat" sign --ks $key --ks-key-alias glass --out $out $aligned
 if ($LASTEXITCODE -ne 0) { throw 'Signing failed' }

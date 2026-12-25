@@ -43,7 +43,10 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
     var warning = false // true when the first suggestion is a mistake
     var suggestions = listOf<String>()
         set(value) { field = value.take(3); invalidate() }
-    private var rows = Layouts.letters
+    var language = Languages.current(context)
+        private set
+    private var letters = Languages.letters(language, false)
+    private var rows = letters
     private var cells = listOf<Cell>()
     private val held = HashMap<Int, Cell>()
     private val done = HashSet<Int>()
@@ -98,8 +101,22 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
         cancel()
         shift = 0
         restyle()
-        show(if (numeric) Layouts.numeric else Layouts.letters)
+        readLanguage()
+        show(if (numeric) Layouts.numeric else letters)
     }
+    private fun readLanguage() {
+        language = Languages.current(context)
+        letters = Languages.letters(language, Languages.enabled(context).size > 1)
+    }
+    fun showLetters() = show(letters)
+    fun switchLanguage() {
+        Languages.next(context)
+        readLanguage()
+        shift = 0
+        showLetters()
+    }
+    private fun shown(k: Key) =
+        if (k.type == Type.CHAR && shift > 0 && rows === letters) k.alt ?: k.label.uppercase() else k.label
     fun autoShift(on: Boolean) {
         if (shift != 2) { shift = if (on) 1 else 0; invalidate() }
     }
@@ -119,7 +136,7 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
     }
 
     private fun build() {
-        val shown = if (rows === Layouts.letters && numberRow)
+        val shown = if (rows === letters && numberRow)
             listOf("1234567890".map { Key(it.toString()) }) + rows else rows
         val rowHeight = keyArea() / shown.size
         cells = shown.flatMapIndexed { i, row ->
@@ -190,6 +207,8 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
             "emoji" -> { p.addCircle(12f, 12f, 9f, Path.Direction.CW)
                 p.addCircle(9f, 10f, .6f, Path.Direction.CW); p.addCircle(15f, 10f, .6f, Path.Direction.CW)
                 p.moveTo(8f, 14f); p.quadTo(12f, 19f, 16f, 14f) }
+            "globe" -> { p.addCircle(12f, 12f, 9f, Path.Direction.CW); line(3f, 12f, 21f, 12f)
+                p.addOval(RectF(8f, 3f, 16f, 21f), Path.Direction.CW) }
             "cursor" -> { line(9f, 4f, 15f, 4f); line(12f, 4f, 12f, 20f); line(9f, 20f, 15f, 20f) }
             "theme" -> { p.addCircle(12f, 12f, 8f, Path.Direction.CW); line(12f, 4f, 12f, 20f) }
             else -> { p.addCircle(12f, 12f, 3f, Path.Direction.CW)
@@ -252,7 +271,7 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
             val x = r.centerX()
             val y = r.centerY()
             when {
-                k.type == Type.SHIFT || k.type == Type.DELETE || k.type == Type.EMOJI -> {
+                k.type == Type.SHIFT || k.type == Type.DELETE || k.type == Type.EMOJI || k.type == Type.LANGUAGE -> {
                     icon(canvas, k.label, x, y, color)
                     if (k.type == Type.SHIFT && shift == 2)
                         box(canvas, RectF(x - 8 * dp, r.bottom - 7 * dp, x + 8 * dp, r.bottom - 5 * dp), color, dp)
@@ -261,10 +280,10 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
                 k.type == Type.ENTER -> label(canvas, enterLabel, x, y, 15f, color, true)
                 k.type == Type.SPACE -> {
                     label(canvas, "space", x, y, 15f, color)
-                    label(canvas, "EN", r.right - 20 * dp, y, 11f, t.muted)
+                    label(canvas, language.code.uppercase(), r.right - 20 * dp, y, 11f, t.muted)
                 }
                 else -> label(canvas,
-                    if (rows === Layouts.letters && k.type == Type.CHAR && shift > 0) k.label.uppercase() else k.label,
+                    shown(k),
                     x, y, if (k.label.length > 1) 15f else 22f, color)
             }
         }
@@ -367,7 +386,7 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
         val k = cells.getOrNull(id - 100)?.key ?: return ""
         return when (k.type) {
             Type.ENTER -> enterLabel
-            Type.CHAR -> if (shift > 0 && rows === Layouts.letters) "capital ${k.label}" else k.label
+            Type.CHAR -> if (shift > 0 && rows === letters) "capital ${k.label}" else k.label
             else -> k.label
         }
     }
@@ -443,12 +462,11 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
                 shift = if (shift == 1 && now - lastShift < 300) 2 else if (shift == 0) 1 else 0
                 lastShift = now
             }
-            Type.LETTERS -> show(Layouts.letters)
+            Type.LETTERS -> show(letters)
             Type.SYMBOLS -> show(Layouts.symbols)
             Type.MORE -> show(Layouts.more)
             Type.CHAR -> {
-                val upper = shift > 0 && rows === Layouts.letters
-                actions.key(key, if (upper) key.label.uppercase() else key.label)
+                actions.key(key, shown(key))
                 if (shift == 1) shift = 0
             }
             else -> actions.key(key, " ")

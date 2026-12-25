@@ -31,6 +31,10 @@ Details: [Privacy policy](PRIVACY.md).
 - My shortcuts for your phone number or email
 - Text editing keys and one-handed mode
 
+- Bangla, Hindi, Arabic, Spanish and French layouts with word predictions
+- Optional auto-correction (off by default) and a sentence check above the keys
+- Copied emails, phone numbers and links are saved as separate clips
+
 **Look**
 - Dark and light glass themes, or your own wallpaper
 - Adjustable corner radius, key opacity and dimming
@@ -42,7 +46,7 @@ Details: [Privacy policy](PRIVACY.md).
 ## Install
 Requires Android 8.0 or newer.
 
-1. Download `Klyro-Keyboard-v1.0.0.apk` from [Releases](../../releases).
+1. Download `Klyro-Keyboard-v1.1.0.apk` from [Releases](../../releases).
 2. Open it and allow installation if Android asks.
 3. Open Klyro Keyboard, tap **Enable**, then **Choose keyboard**.
 
@@ -59,7 +63,7 @@ powershell -ExecutionPolicy Bypass -File .\release.ps1     # signed APK and chec
 
 ## Known limits
 - No floating mode, voice typing or swipe typing.
-- English only. Grammar checking covers a few common mistakes.
+- Spelling, grammar and auto-correction are English only, and grammar covers a few common mistakes.
 - Some apps do not show the red underline inside their text box.
 - On some Samsung phones, opening the Assistant menu may close the keyboard.
 

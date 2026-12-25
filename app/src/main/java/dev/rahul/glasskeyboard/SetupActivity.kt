@@ -242,6 +242,7 @@ class SetupActivity : Activity() {
         heading("TYPING")
         group().apply {
             pref("Predictive text bar", "3 word suggestions from a built-in list", "predict")
+            pref("Auto-correction", "Off by default. Fixes English spelling; tap ↶ to undo", "correct", 0)
             pref("Number row", "1 to 0 above the letters", "numrow")
             pref("Double space full stop", "Two quick spaces type a full stop", "period")
             pref("Auto-capitalization", "Capital letter at the start of a sentence", "autocap")
@@ -253,7 +254,8 @@ class SetupActivity : Activity() {
         heading("CLIPBOARD & LANGUAGES")
         group().apply {
             pref("Auto-delete unpinned clips (24h)", "Max 200 entries, kept in memory only", "expire")
-            row("Installed languages", "English (US) · QWERTY")
+            row("Languages", "English is always on. Switch with the globe key.")
+            Languages.all.drop(1).forEach { pref(it.title, "", "lang_${it.code}", 0) }
         }
 
         heading("MY SHORTCUTS")

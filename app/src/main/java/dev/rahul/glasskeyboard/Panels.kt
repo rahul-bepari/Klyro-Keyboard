@@ -111,7 +111,8 @@ class Panels(private val c: Context, private val theme: Theme, private val type:
             Clips.items.forEach { clip ->
                 val minutes = (now - clip.time) / 60000
                 val age = if (minutes < 60) "${minutes}m ago" else "${minutes / 60}h ago"
-                val status = if (clip.pinned) "Pinned · until keyboard restarts"
+                val tag = if (clip.kind.isEmpty()) "" else "${clip.kind} · "
+                val status = tag + if (clip.pinned) "Pinned · until keyboard restarts"
                     else "Expires in ${maxOf(1L, 24 - minutes / 60)}h"
                 val card = column().apply {
                     background = theme.box(theme.bar, 8 * dp, if (clip.pinned) theme.accent else theme.edge)
