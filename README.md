@@ -15,7 +15,7 @@
 | <img src="docs/screenshots/emoji.png" alt="Emoji panel with category tabs" width="240"> | <img src="docs/screenshots/settings.png" alt="Settings screen with grouped cards" width="240"> |
 
 ## Privacy
-- **No Android permissions.** The app cannot open an internet connection or use the microphone.
+- **One permission: vibration**, for key taps. No internet or microphone access.
 - No accounts, analytics, ads or third-party services.
 - Typed text is not saved or logged.
 - Clipboard history stays in memory and is cleared when Android closes the keyboard.
@@ -30,6 +30,7 @@ Details: [Privacy policy](PRIVACY.md).
 - Auto-capitalization, double space for full stop, long-press accents
 - My shortcuts for your phone number or email
 - Text editing keys and one-handed mode
+- Haptic tap and optional typing sound; the grammar panel can be switched off
 
 - Bangla, Hindi, Arabic, Spanish and French layouts with word predictions
 - Optional auto-correction (off by default) and a sentence check above the keys
@@ -46,7 +47,7 @@ Details: [Privacy policy](PRIVACY.md).
 ## Install
 Requires Android 8.0 or newer.
 
-1. Download `Klyro-Keyboard-v1.1.0.apk` from [Releases](../../releases).
+1. Download `Klyro-Keyboard-v1.2.0.apk` from [Releases](../../releases).
 2. Open it and allow installation if Android asks.
 3. Open Klyro Keyboard, tap **Enable**, then **Choose keyboard**.
 
@@ -59,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File .\build-apk.ps1   # first time: downloa
 powershell -ExecutionPolicy Bypass -File .\release.ps1     # signed APK and checks
 ```
 `build-apk.ps1` downloads Java, the Android SDK and Gradle into `C:\glass-tools` and asks you to accept Google's licences.
-`release.ps1` stops if it finds a permission or a debuggable build, and scans the code for network and logging calls.
+`release.ps1` stops if it finds any permission except vibration, or a debuggable build, and scans the code for network and logging calls.
 
 ## Known limits
 - No floating mode, voice typing or swipe typing.

@@ -1,7 +1,7 @@
 # Klyro Keyboard privacy policy
 Effective date: 24 December 2026. Developer: Rahul Bepari, Dhaka, Bangladesh. Contact: rahulbepari35@gmail.com
 
-The developer receives no data from this app. It has no internet permission, accounts, analytics or ads.
+The developer receives no data from this app. Its only permission is vibration, for key taps. It has no internet permission, accounts, analytics or ads.
 
 What stays on your phone:
 - Typed text: passed to the app you are typing in. It is not saved or logged.

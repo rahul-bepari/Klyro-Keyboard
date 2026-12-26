@@ -247,7 +247,13 @@ class SetupActivity : Activity() {
             pref("Double space full stop", "Two quick spaces type a full stop", "period")
             pref("Auto-capitalization", "Capital letter at the start of a sentence", "autocap")
             pref("Spelling and grammar underline", "Red line under likely mistakes (English)", "spell")
-            pref("Haptics", "Vibrate on key press", "haptic")
+            pref("Grammar panel", "Sentence with mistakes underlined, above the keys", "panel")
+            pref("Haptics", "Short tap on each key press", "haptic")
+            addView(slider("Haptic strength", "strength", 50, 10, 100),
+                wide().also { it.setMargins(dp(14), dp(4), dp(14), dp(8)) })
+            pref("Typing sound", "Silent when the phone is muted", "sound", 0)
+            addView(slider("Sound volume", "volume", 40, 5, 100),
+                wide().also { it.setMargins(dp(14), dp(4), dp(14), dp(8)) })
             choice("One-handed mode", "hand", listOf("Off", "Left hand", "Right hand"))
         }
 

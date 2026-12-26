@@ -18,7 +18,6 @@ import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.graphics.Rect
@@ -37,6 +36,7 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
     private class Cell(val key: Key, val rect: RectF)
 
     private val dp = resources.displayMetrics.density
+    private val feedback = Feedback(context)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     var theme = Theme(context)
     var enterLabel = "return"
@@ -328,8 +328,7 @@ class KeyboardView(context: Context, private val actions: Actions) : View(contex
                     .forEach { fire(it.value.key); done.add(it.key) }
                 val cell = cells.firstOrNull { it.rect.contains(x, y) && it.key.type != Type.GAP } ?: return true
                 held[id] = cell
-                if (Vault.get(context, "haptic", 1) == 1)
-                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                feedback.key(cell.key.type)
                 if (cell.key.type == Type.DELETE) {
                     fire(cell.key)
                     done.add(id)

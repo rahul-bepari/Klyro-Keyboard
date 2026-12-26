@@ -17,13 +17,13 @@ if (!(Test-Path $key)) {
     if ($LASTEXITCODE -ne 0) { throw 'Key creation failed' }
 }
 $aligned = "$PSScriptRoot\app\build\aligned.apk"
-$out = "$PSScriptRoot\Klyro-Keyboard-v1.1.0.apk"
+$out = "$PSScriptRoot\Klyro-Keyboard-v1.2.0.apk"
 & "$bt\zipalign.exe" -f 4 "$PSScriptRoot\app\build\outputs\apk\release\app-release-unsigned.apk" $aligned
 & "$bt\apksigner.bat" sign --ks $key --ks-key-alias glass --out $out $aligned
 if ($LASTEXITCODE -ne 0) { throw 'Signing failed' }
 
-Write-Host 'Audit 2: the APK asks for no permissions'
-if (& "$bt\aapt2.exe" dump permissions $out | Select-String 'uses-permission') { throw 'AUDIT FAILED: permission found' }
+Write-Host 'Audit 2: the only permission is VIBRATE'
+if (& "$bt\aapt2.exe" dump permissions $out | Select-String 'uses-permission' | Where-Object { $_.Line -notmatch "'android\.permission\.VIBRATE'" }) { throw 'AUDIT FAILED: permission found' }
 Write-Host 'Audit 3: the APK is not debuggable'
 if (& "$bt\aapt2.exe" dump badging $out | Select-String 'application-debuggable') { throw 'AUDIT FAILED: debuggable' }
 Write-Host 'Audit 4: signature'

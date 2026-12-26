@@ -201,7 +201,7 @@ class GlassImeService : InputMethodService(), KeyboardView.Actions {
         review?.let { box.removeView(it) }
         review = null
         val view = keyboard ?: return
-        if (!checkable || !english() || query != null || view.visibility != View.VISIBLE) return
+        if (!checkable || Vault.get(this, "panel", 1) != 1 || !english() || query != null || view.visibility != View.VISIBLE) return
         val before = currentInputConnection?.getTextBeforeCursor(160, 0)?.toString() ?: return
         val cut = before.trimEnd().dropLast(1).indexOfLast { it in ".!?\n" }
         val sentence = before.substring(cut + 1)
